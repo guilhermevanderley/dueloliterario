@@ -1,0 +1,157 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Duelo Literário</title>
+    <link rel="stylesheet" href="style.css">
+  </head>
+  <body>
+    <div class="app-shell">
+      <header class="scoreboard" aria-label="Placar">
+        <div class="brand-block">
+          <div class="logo-mark" aria-hidden="true">
+            <span>DL</span>
+          </div>
+          <div>
+            <h1>Duelo Literário</h1>
+            <span class="brand-subtitle">Quiz gamificado</span>
+          </div>
+        </div>
+        <div id="scoreList" class="score-list"></div>
+        <div class="round-block">
+          <span>Rodada</span>
+          <strong id="roundNumber">0</strong>
+        </div>
+      </header>
+
+      <main>
+        <section id="setupScreen" class="setup-screen">
+          <div class="setup-copy">
+            <span class="overline">Ensino médio</span>
+            <h2>Prepare as equipes e comece a disputa.</h2>
+            <p>Cadastre 2, 4 ou 6 equipes e comece a disputa. O banco literário inicial já vem carregado.</p>
+          </div>
+
+          <div class="setup-panel">
+            <div class="panel-head">
+              <h3>Equipes</h3>
+              <button id="addTeamBtn" class="icon-button" title="Adicionar dupla de equipes" type="button">+</button>
+            </div>
+            <div id="teamForm" class="team-form"></div>
+            <button id="openConfigBtn" class="secondary-button" type="button">Configurar banco de perguntas</button>
+            <button id="startGameBtn" class="primary-button" type="button">Iniciar jogo</button>
+          </div>
+        </section>
+
+        <div id="configModal" class="modal-overlay hidden" aria-live="polite">
+          <div class="modal-panel config-modal-panel">
+            <div class="panel-head">
+              <h3>Configuração</h3>
+              <span id="questionCount" class="status-pill">Carregando...</span>
+            </div>
+            <label class="upload-box">
+              <input id="jsonUpload" type="file" accept="application/json">
+              <span>Trocar banco JSON</span>
+              <small>Opcional</small>
+            </label>
+            <div id="jsonStatus" class="json-status"></div>
+            <div class="modal-actions single-action">
+              <button id="closeConfigBtn" type="button">Fechar</button>
+            </div>
+          </div>
+        </div>
+
+        <section id="gameScreen" class="game-screen hidden">
+          <div id="duelOverlay" class="duel-overlay hidden" aria-live="polite">
+            <div class="duel-panel">
+              <span class="overline">Duelo da rodada</span>
+              <div class="duel-teams">
+                <strong id="duelTeamA">Equipe A</strong>
+                <span>VS</span>
+                <strong id="duelTeamB">Equipe B</strong>
+              </div>
+              <div class="duel-flash"></div>
+            </div>
+          </div>
+
+          <div id="questionBankModal" class="modal-overlay hidden" aria-live="polite">
+            <div class="modal-panel">
+              <span class="overline">Banco de perguntas</span>
+              <h2>Banco de perguntas esgotado</h2>
+              <p>Não há mais duas perguntas novas do mesmo nível para iniciar outra rodada.</p>
+              <div class="modal-actions">
+                <button id="finishFromBankBtn" class="danger-button" type="button">Finalizar partida</button>
+                <button id="restartQuestionsBtn" class="primary-button" type="button">Reiniciar perguntas e continuar</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="game-meta">
+            <div>
+              <span class="overline">Evento da rodada</span>
+              <strong id="eventBadge">Rodada padrão</strong>
+            </div>
+            <div class="timer-config">
+              <label for="timeInput">Tempo</label>
+              <input id="timeInput" type="number" min="10" max="120" value="30">
+              <span>s</span>
+            </div>
+          </div>
+
+          <div class="question-grid">
+            <article id="cardA" class="question-card">
+              <div class="card-top">
+                <span class="slot-label">Pergunta A</span>
+                <span class="team-target" id="teamA">Equipe</span>
+              </div>
+              <div class="timer-bar"><span id="timerA"></span></div>
+              <div class="question-info">
+                <span id="themeA">Tema</span>
+                <span id="levelA">Nível</span>
+              </div>
+              <h2 id="questionA">Clique em iniciar rodada.</h2>
+              <ol id="answersA" class="answers"></ol>
+              <div id="explainA" class="explanation"></div>
+            </article>
+
+            <article id="cardB" class="question-card">
+              <div class="card-top">
+                <span class="slot-label">Pergunta B</span>
+                <span class="team-target" id="teamB">Equipe</span>
+              </div>
+              <div class="timer-bar"><span id="timerB"></span></div>
+              <div class="question-info">
+                <span id="themeB">Tema</span>
+                <span id="levelB">Nível</span>
+              </div>
+              <h2 id="questionB">Clique em iniciar rodada.</h2>
+              <ol id="answersB" class="answers"></ol>
+              <div id="explainB" class="explanation"></div>
+            </article>
+          </div>
+        </section>
+
+        <section id="finalScreen" class="final-screen hidden">
+          <span class="overline">Resultado final</span>
+          <h2 id="winnerTitle">Equipe vencedora</h2>
+          <div id="rankingList" class="ranking-list"></div>
+          <button id="restartBtn" class="primary-button" type="button">Reiniciar partida</button>
+        </section>
+      </main>
+
+      <footer class="teacher-panel">
+        <div class="teacher-actions">
+          <button id="newRoundBtn" type="button">Iniciar rodada</button>
+          <button id="skipBtn" type="button">Pular perguntas</button>
+          <button id="finishBtn" type="button">Finalizar</button>
+          <button id="fullscreenBtn" type="button">Tela cheia</button>
+          <button id="resetBtn" class="danger-button" type="button">Resetar</button>
+        </div>
+        <small class="copyright">Todos os direitos reservados - 2026 - Desenvolvido por Guilherme Silva Vanderley</small>
+      </footer>
+    </div>
+
+    <script src="script.js"></script>
+  </body>
+</html>
